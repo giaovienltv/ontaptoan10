@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Ôn Tập Đại Số 10</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- KaTeX CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .cert-font {
+            font-family: 'Merriweather', serif;
+        }
+        .certificate {
+            background: url('https://www.transparenttextures.com/patterns/cream-paper.png'), white;
+            border: 10px solid #fbbf24;
+            box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 10px #fbbf24;
+        }
+        /* Custom Scrollbar for options if needed */
+        .option-btn {
+            transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Audio Elements -->
+    <audio id="bgm" loop>
+        <!-- Lofi background music -->
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- BGM Toggle Button -->
+    <button id="bgm-toggle" class="fixed top-4 right-4 bg-white p-3 rounded-full shadow-lg text-blue-500 hover:text-blue-700 transition-colors z-50">
+        <i class="fas fa-volume-mute text-xl" id="bgm-icon"></i>
+    </button>
+
+    <!-- 1. Màn hình bắt đầu -->
+    <div id="start-screen" class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 text-center animate-fade-in">
+        <div class="mb-6">
+            <img src="https://cdn-icons-png.flaticon.com/512/3074/3074058.png" alt="Math Icon" class="w-24 h-24 mx-auto mb-4 animate-bounce">
+            <h1 class="text-3xl font-bold text-blue-600 mb-2">Đại Số 10</h1>
+            <p class="text-gray-500 font-medium">Ôn tập giữa học kì 2</p>
+        </div>
+        
+        <div class="space-y-4 mb-6 text-left">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-1 ml-1">Họ và Tên</label>
+                <input type="text" id="player-name" placeholder="Nhập tên của bạn..." class="w-full px-4 py-3 rounded-xl border-2 border-blue-100 focus:border-blue-400 focus:outline-none transition-colors">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-semibold mb-1 ml-1">Lớp</label>
+                <input type="text" id="player-class" placeholder="VD: 10A1..." class="w-full px-4 py-3 rounded-xl border-2 border-blue-100 focus:border-blue-400 focus:outline-none transition-colors">
+            </div>
+        </div>
+        <p id="error-msg" class="text-red-500 text-sm mb-4 hidden font-medium">Vui lòng nhập đầy đủ Họ Tên và Lớp!</p>
+        <button onclick="startGame()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg transition-all transform hover:scale-105 active:scale-95 text-lg">
+            Bắt đầu chơi ngay! <i class="fas fa-play ml-2"></i>
+        </button>
+    </div>
+
+    <!-- 2. Màn hình chơi game -->
+    <div id="game-screen" class="w-full max-w-4xl hidden animate-fade-in">
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-blue-500 text-white p-6 flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-blue-600 px-4 py-2 rounded-lg font-bold">
+                        Câu: <span id="current-q-num">1</span>/10
+                    </div>
+                    <div class="font-semibold" id="display-player-info"></div>
+                </div>
+                <div class="flex items-center space-x-4 text-xl">
+                    <div class="font-bold flex items-center">
+                        <i class="fas fa-star text-yellow-300 mr-2"></i> <span id="score-display">0</span>
+                    </div>
+                    <div class="bg-white text-blue-600 px-4 py-2 rounded-lg font-bold flex items-center min-w-[90px] justify-center shadow-inner">
+                        <i class="fas fa-clock mr-2"></i> <span id="timer-display">60</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-200 h-2">
+                <div id="timer-bar" class="bg-green-400 h-2 transition-all duration-1000 ease-linear w-full"></div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="p-8">
+                <div id="question-text" class="text-xl md:text-2xl text-gray-800 font-medium mb-8 min-h-[80px]">
+                    <!-- Nội dung câu hỏi -->
+                </div>
+                
+                <!-- Options Grid -->
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Các nút đáp án sẽ được sinh bằng JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Màn hình kết quả (Giấy chứng nhận) -->
+    <div id="result-screen" class="w-full max-w-3xl hidden animate-fade-in">
+        <div class="certificate bg-white p-8 md:p-12 relative text-center rounded-lg">
+            <div class="absolute top-4 left-4 text-blue-200 opacity-50"><i class="fas fa-award fa-4x"></i></div>
+            <div class="absolute bottom-4 right-4 text-blue-200 opacity-50"><i class="fas fa-graduation-cap fa-4x"></i></div>
+            
+            <div class="mb-6">
+                <i class="fas fa-medal text-6xl text-yellow-400 mb-4 drop-shadow-md"></i>
+                <h1 class="text-4xl md:text-5xl font-bold text-red-600 cert-font mb-2 uppercase tracking-wider">Giấy Chứng Nhận</h1>
+                <p class="text-xl text-gray-600 italic">Đã hoàn thành xuất sắc Game Ôn Tập Đại Số 10</p>
+            </div>
+            
+            <div class="my-8">
+                <p class="text-lg text-gray-500 mb-2">Cấp cho học sinh:</p>
+                <h2 id="cert-name" class="text-3xl md:text-4xl font-bold text-blue-800 cert-font mb-2">Nguyễn Văn A</h2>
+                <p class="text-xl text-gray-700">Lớp: <span id="cert-class" class="font-bold">10A1</span></p>
+            </div>
+            
+            <div class="my-8 flex justify-center">
+                <div class="border-t-2 border-b-2 border-yellow-400 py-4 px-12 inline-block">
+                    <p class="text-gray-500 uppercase tracking-widest text-sm mb-1">Tổng điểm đạt được</p>
+                    <p class="text-5xl font-bold text-red-500" id="cert-score">100/100</p>
+                </div>
+            </div>
+
+            <p class="text-gray-500 italic mt-8" id="cert-message">Tuyệt vời! Bạn nắm rất vững kiến thức Đại số 10.</p>
+        </div>
+        
+        <div class="mt-8 text-center">
+            <button onclick="location.reload()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                <i class="fas fa-undo mr-2"></i> Chơi Lại
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA CÂU HỎI (20 câu trích xuất từ đề bài) ---
+        const allQuestions = [
+            {
+                text: "Hãy viết số quy tròn của số gần đúng \\( a=181324 \\pm 3000 \\).",
+                options: ["180000", "200000", "181000", "181324"],
+                correctAnswer: "180000"
+            },
+            {
+                text: "Cho mẫu số liệu như sau: 6; 7; 5; 7; 7; 4; 5; 5; 5; 7; 6; 5. Tính tứ phân vị thứ nhất \\( Q_1 \\) của mẫu số liệu đã cho.",
+                options: ["7", "5,75", "5,5", "5"],
+                correctAnswer: "5"
+            },
+            {
+                text: "Cho mẫu số liệu như sau: 12; 9; 13; 10; 12; 15; 8; 12; 13; 10. Tìm trung vị của mẫu số liệu đã cho.",
+                options: ["10", "11", "5,75", "12"],
+                correctAnswer: "12"
+            },
+            {
+                text: "Cho mẫu số liệu như sau: 15; 12; 21; 19; 16; 21; 13; 15; 18; 11; 15; 19; 19. Tính độ lệch chuẩn của mẫu số liệu đã cho.",
+                options: ["10,09", "16", "16,46", "3,18"],
+                correctAnswer: "3,18",
+                timeLimit: 120
+            },
+            {
+                text: "Một lớp có 22 học sinh nam, 18 học sinh nữ. Hỏi giáo viên có bao nhiêu cách chọn ra 2 bạn trong lớp để một bạn làm lớp phó lao động và một bạn làm lớp trưởng?",
+                options: ["401", "780", "1560", "40"],
+                correctAnswer: "1560"
+            },
+            {
+                text: "Có bao nhiêu cách xếp 11 học sinh trong đó có bạn Thùy và bạn Nhi vào một hàng dọc sao cho bạn Thùy và bạn Nhi đứng ở hai đầu?",
+                options: ["39916800", "725760", "6227020800", "55"],
+                correctAnswer: "725760"
+            },
+            {
+                text: "Có bao nhiêu vectơ khác vectơ không được tạo từ 88 điểm phân biệt trong mặt phẳng?",
+                options: ["\\( 89! \\)", "\\( A_{88}^{87} \\)", "\\( 89! - 88! \\)", "\\( A_{88}^2 \\)"],
+                correctAnswer: "\\( A_{88}^2 \\)"
+            },
+            {
+                text: "Cho 10 điểm phân biệt cho trước và không có 3 điểm bất kì nào thẳng hàng, lập được bao nhiêu tam giác nhận các điểm đã cho làm đỉnh?",
+                options: ["467", "957", "120", "720"],
+                correctAnswer: "120"
+            },
+            {
+                text: "Khai triển biểu thức \\( (x-6)^4 \\) ta được kết quả là:",
+                options: [
+                    "\\( x^3 - 18x^2 + 108x - 216 \\)", 
+                    "\\( x^4 + 24x^3 + 216x^2 + 864x + 1296 \\)", 
+                    "\\( x^4 - 24x^3 + 216x^2 - 864x + 1296 \\)", 
+                    "\\( x^5 - 30x^4 + 360x^3 - 2160x^2 + 6480x - 7776 \\)"
+                ],
+                correctAnswer: "\\( x^4 - 24x^3 + 216x^2 - 864x + 1296 \\)"
+            },
+            {
+                text: "Gieo ngẫu nhiên 1 con xúc xắc cân đối, đồng chất 5 lần. Số phần tử của không gian mẫu là:",
+                options: ["11", "7776", "15625", "30"],
+                correctAnswer: "7776"
+            },
+            {
+                text: "Gieo một con xúc xắc cân đối và đồng chất hai lần. Gọi A là biến cố 'Tổng số chấm của hai lần gieo lớn hơn 10'. Xác suất của biến cố A bằng:",
+                options: ["\\( \\frac{1}{6} \\)", "\\( \\frac{1}{12} \\)", "\\( \\frac{5}{6} \\)", "\\( \\frac{1}{36} \\)"],
+                correctAnswer: "\\( \\frac{1}{12} \\)"
+            },
+            {
+                text: "Một đội có 9 bạn nam và 8 bạn nữ, giáo viên chọn ngẫu nhiên 6 bạn tham gia thi đấu thể thao của trường. Xác suất chọn được ít nhất một bạn nữ là:",
+                options: ["\\( \\frac{439}{442} \\)", "\\( \\frac{84}{12379} \\)", "\\( \\frac{84}{12373} \\)", "\\( \\frac{28}{4127} \\)"],
+                correctAnswer: "\\( \\frac{439}{442} \\)"
+            },
+            {
+                text: "Gieo một con xúc xắc cân đối và đồng chất hai lần. Gọi A là biến cố 'Tổng số chấm của hai lần gieo bằng 6 và tích số chấm của hai lần gieo nhỏ hơn 10'. Xác suất của biến cố A bằng:",
+                options: ["\\( \\frac{1}{4} \\)", "\\( \\frac{5}{36} \\)", "\\( \\frac{7}{12} \\)", "\\( \\frac{5}{6} \\)"],
+                correctAnswer: "\\( \\frac{5}{36} \\)"
+            },
+            {
+                text: "Một cửa hàng có 26 cuốn truyện cổ tích khác nhau và 15 cuốn tiểu thuyết trinh thám khác nhau. Chọn ngẫu nhiên một cuốn truyện cổ tích và một cuốn tiểu thuyết trinh thám. Số phần tử của không gian mẫu là:",
+                options: ["820", "46", "41", "390"],
+                correctAnswer: "390"
+            },
+            {
+                text: "Tìm số hạng thứ 6 trong khai triển biểu thức \\( (4x+1)^9 \\) theo thứ tự giảm dần của số mũ của x.",
+                options: ["\\( 32256x^5 \\)", "\\( 516097x^6 \\)", "\\( 129024x^4 \\)", "\\( 32256x^4 \\)"],
+                correctAnswer: "\\( 32256x^4 \\)"
+            },
+            {
+                text: "Có bao nhiêu cách xếp 27 người vào một bàn tròn?",
+                options: ["\\( 24! \\)", "\\( 30! \\)", "\\( 26! \\)", "\\( 28! \\)"],
+                correctAnswer: "\\( 26! \\)"
+            },
+            {
+                text: "Từ các chữ số \\{0, 1, 2, 4, 5, 6, 8, 9\\} có thể lập được bao nhiêu số tự nhiên gồm 6 chữ số khác nhau?",
+                options: ["20161", "28", "17640", "20160"],
+                correctAnswer: "17640"
+            },
+            {
+                text: "Có bao nhiêu cách xếp 2 bạn vào một hàng dọc?",
+                options: ["5", "6", "2", "4"],
+                correctAnswer: "2"
+            },
+            {
+                text: "Từ thành phố A đến thành phố B có 8 con đường đi, từ thành phố B đến thành phố C có 4 con đường đi. Hỏi từ thành phố A có bao nhiêu cách chọn đường đi đến thành phố C (bắt buộc qua thành phố B)?",
+                options: ["12", "66", "32", "36"],
+                correctAnswer: "32"
+            },
+            {
+                text: "Cho mẫu số liệu như sau: 26; 23; 30; 27; 24; 26; 29; 22; 26; 30; 30. Tìm khoảng biến thiên của mẫu số liệu đã cho.",
+                options: ["7,5", "8", "26,64", "26"],
+                correctAnswer: "8"
+            }
+        ];
+
+        // --- GAME VARIABLES ---
+        let gameQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let isAnswering = false;
+
+        let playerName = "";
+        let playerClass = "";
+
+        // --- AUDIO SYSTEM (Web Audio API cho hiệu ứng) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            initAudio();
+            playTone(440, 'sine', 0.1, 0.2); // A4
+            setTimeout(() => playTone(659.25, 'sine', 0.2, 0.2), 100); // E5
+        }
+
+        function playWrongSound() {
+            initAudio();
+            playTone(300, 'sawtooth', 0.2, 0.1);
+            setTimeout(() => playTone(250, 'sawtooth', 0.3, 0.1), 150);
+        }
+
+        // --- BGM System ---
+        const bgm = document.getElementById('bgm');
+        const bgmToggle = document.getElementById('bgm-toggle');
+        const bgmIcon = document.getElementById('bgm-icon');
+        let isBgmPlaying = false;
+
+        bgm.volume = 0.3;
+
+        bgmToggle.addEventListener('click', () => {
+            if (isBgmPlaying) {
+                bgm.pause();
+                bgmIcon.classList.remove('fa-volume-up');
+                bgmIcon.classList.add('fa-volume-mute');
+                isBgmPlaying = false;
+            } else {
+                bgm.play().catch(e => console.log("BGM play failed", e));
+                bgmIcon.classList.remove('fa-volume-mute');
+                bgmIcon.classList.add('fa-volume-up');
+                isBgmPlaying = true;
+            }
+        });
+
+        // --- UTILS ---
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --- GAME LOGIC ---
+        function startGame() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            const classInput = document.getElementById('player-class').value.trim();
+            
+            if (nameInput === "" || classInput === "") {
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+
+            playerName = nameInput;
+            playerClass = classInput;
+
+            // Khởi tạo audio và bật BGM nếu chưa bật
+            initAudio();
+            if(!isBgmPlaying) {
+                bgmToggle.click(); 
+            }
+
+            // Chuyển màn hình
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            document.getElementById('display-player-info').innerText = `${playerName} - ${playerClass}`;
+
+            // Cố định 10 câu hỏi đầu tiên nhưng xáo trộn thứ tự xuất hiện cho mỗi lần chơi
+            let selectedQuestions = allQuestions.slice(0, 10);
+            gameQuestions = shuffleArray(selectedQuestions);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScoreDisplay();
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            isAnswering = false;
+            const currentQ = gameQuestions[currentQuestionIndex];
+            
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-text').innerHTML = currentQ.text;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            // Shuffle options
+            const shuffledOptions = shuffleArray([...currentQ.options]);
+
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full bg-blue-50 text-blue-800 border-2 border-blue-200 hover:bg-blue-100 hover:border-blue-400 font-semibold py-4 px-6 rounded-xl text-left text-lg flex items-center";
+                btn.innerHTML = `<span class="flex-1">${opt}</span>`;
+                btn.onclick = () => checkAnswer(btn, opt, currentQ.correctAnswer);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Render KaTeX for math formulas
+            renderMathInElement(document.getElementById('question-text'), {
+                delimiters: [
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ]
+            });
+            renderMathInElement(document.getElementById('options-container'), {
+                delimiters: [
+                    {left: "\\(", right: "\\)", display: false},
+                    {left: "\\[", right: "\\]", display: true}
+                ]
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            // Lấy thời gian được cài đặt riêng cho câu hỏi (mặc định là 60s nếu không cài)
+            let maxTime = gameQuestions[currentQuestionIndex].timeLimit || 60;
+            timeLeft = maxTime;
+            document.getElementById('timer-display').innerText = timeLeft;
+            const timerBar = document.getElementById('timer-bar');
+            timerBar.style.width = '100%';
+            timerBar.className = "h-2 transition-all duration-1000 ease-linear w-full bg-green-400";
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').innerText = timeLeft;
+                
+                const percent = (timeLeft / maxTime) * 100;
+                timerBar.style.width = `${percent}%`;
+
+                if (timeLeft <= 10) {
+                    timerBar.classList.replace('bg-green-400', 'bg-red-500');
+                    timerBar.classList.replace('bg-yellow-400', 'bg-red-500');
+                    document.getElementById('timer-display').classList.add('text-red-600');
+                } else if (timeLeft <= 20) {
+                    timerBar.classList.replace('bg-green-400', 'bg-yellow-400');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function checkAnswer(btnElement, selectedOpt, correctOpt) {
+            if (isAnswering) return;
+            isAnswering = true;
+            clearInterval(timerInterval);
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedOpt === correctOpt) {
+                // Correct
+                btnElement.classList.replace('bg-blue-50', 'bg-green-100');
+                btnElement.classList.replace('border-blue-200', 'border-green-500');
+                btnElement.classList.replace('text-blue-800', 'text-green-800');
+                btnElement.innerHTML += `<i class="fas fa-check-circle text-green-500 text-2xl ml-3"></i>`;
+                score += 10;
+                updateScoreDisplay();
+                playCorrectSound();
+            } else {
+                // Wrong
+                btnElement.classList.replace('bg-blue-50', 'bg-red-100');
+                btnElement.classList.replace('border-blue-200', 'border-red-500');
+                btnElement.classList.replace('text-blue-800', 'text-red-800');
+                btnElement.innerHTML += `<i class="fas fa-times-circle text-red-500 text-2xl ml-3"></i>`;
+                playWrongSound();
+            }
+
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function handleTimeOut() {
+            isAnswering = true;
+            playWrongSound();
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach(btn => {
+                btn.disabled = true;
+            });
+
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function nextQuestion() {
+            document.getElementById('timer-display').classList.remove('text-red-600');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < gameQuestions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('score-display').innerText = score;
+        }
+
+        function showResult() {
+            // Tắt nhạc nền khi chuyển sang màn hình kết quả
+            if (isBgmPlaying) {
+                bgm.pause();
+                bgmIcon.classList.remove('fa-volume-up');
+                bgmIcon.classList.add('fa-volume-mute');
+                isBgmPlaying = false;
+            }
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('cert-name').innerText = playerName;
+            document.getElementById('cert-class').innerText = playerClass;
+            document.getElementById('cert-score').innerText = `${score}/100`;
+
+            const msgElement = document.getElementById('cert-message');
+            if (score >= 80) {
+                msgElement.innerHTML = "<span class='font-bold text-blue-600'>Xếp loại: Giỏi.</span> Tuyệt vời! Em đã nắm rất vững kiến thức và thể hiện sự nỗ lực đáng khen ngợi. Tiếp tục phát huy nhé!";
+            } else if (score >= 60) {
+                msgElement.innerHTML = "<span class='font-bold text-green-600'>Xếp loại: Khá.</span> Rất tốt! Em đã hiểu bài khá chắc. Chỉ cần rèn luyện thêm chút kỹ năng tính toán là sẽ đạt điểm tuyệt đối.";
+            } else if (score >= 50) {
+                msgElement.innerHTML = "<span class='font-bold text-yellow-600'>Xếp loại: Trung bình.</span> Em đã nắm được kiến thức cơ bản. Hãy dành thêm chút thời gian ôn lại lý thuyết và làm bài tập nhé, thầy/cô tin em sẽ làm tốt hơn!";
+            } else {
+                msgElement.innerHTML = "<span class='font-bold text-red-600'>Xếp loại: Cần cố gắng.</span> Đừng nản chí! Môn Toán luôn cần sự kiên nhẫn. Hãy xem kỹ lại phần bài giảng và thử sức thêm lần nữa nhé. Cố lên!";
+            }
+        }
+    </script>
+</body>
+</html>
